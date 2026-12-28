@@ -4,7 +4,7 @@ export const profile = {
   headline: "박세환, 백엔드 개발자",
   role: "백엔드 개발자",
   intro:
-    "NHN Cloud에서 월 3~4억 건 규모의 Email 서비스와 통합 메시지 플랫폼을 개발하고 운영합니다. Email 하루 발송량이 약 6배로 느는 동안 처리량을 함께 키웠습니다. 느려진 원인을 찾아 숫자로 확인하고 고치는 일을 주로 합니다.",
+    "NHN Cloud에서 월 3~4억 건 규모의 Email 서비스와 통합 메시지 플랫폼을 개발하고 운영합니다. Email 하루 발송량이 600만 건에서 최대 3,800만 건으로 느는 동안 처리량을 함께 키웠습니다. 느려진 원인을 찾아 숫자로 확인하고 고치는 일을 주로 합니다.",
   email: "gehwan96@gmail.com",
   github: "https://github.com/gehwan96",
   site: "https://gehwan96.github.io",
@@ -32,8 +32,8 @@ export const products = [
 
 export const highlights = [
   {
-    value: "약 6배",
-    label: "Email 하루 발송량 증가에 맞춰 처리량 개선",
+    value: "3,800만 건",
+    label: "Email 하루 최대 발송량. 600만 건에서 늘어나는 동안 처리량 개선",
   },
   { value: "63% 단축", label: "알림톡 발송 API 평균 응답 시간" },
   {

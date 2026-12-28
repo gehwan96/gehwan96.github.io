@@ -1,7 +1,6 @@
 ---
 title: "적체와 중복 발송 해소 (2차)"
 product: "웹훅"
-order: 2
 periods:
   - start: "2026.09"
     end: "2026.10"
@@ -12,7 +11,7 @@ points:
   - "호출 최대 시간을 20초에서 3초로 줄이고 차단 기준 강화"
   - "배포 다음 날 지연 p95는 하루 내내 7~9초"
 featured:
-  order: 2
+  order: 3
   title: "웹훅 적체와 중복 발송 해소"
   metric:
     before: 42

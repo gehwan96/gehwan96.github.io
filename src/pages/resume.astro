@@ -305,5 +305,13 @@ const careerOf = (company: string) =>
       font-size: 8.6pt;
       line-height: 1.45;
     }
+    /* A4 두 쪽에 맞추려고 세부 항목을 두 단으로 놓습니다. */
+    .job ul {
+      columns: 2;
+      column-gap: 2.4em;
+    }
+    .job li {
+      break-inside: avoid;
+    }
   }
 </style>

@@ -1,7 +1,6 @@
 ---
 title: "JDK 25, Spring Boot 4 전환"
 product: "Email"
-order: 6
 periods:
   - start: "2026.11"
     end: "2026.12"

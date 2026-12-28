@@ -1,7 +1,6 @@
 ---
 title: "Kubernetes 전환"
 product: "공통 인프라"
-order: 3
 periods:
   - start: "2025.07"
     end: "2026.02"
@@ -11,7 +10,7 @@ points:
   - "Email 트래픽을 나눠 단계적으로 전환하고 기존 VM 반납"
   - "메모리 부족 시 힙 덤프를 자동으로 업로드"
 featured:
-  order: 4
+  order: 5
   tags: ["Email", "SMS", "Push", "카카오톡", "RCS"]
   problem: "VM에서 운영하던 5개 상품을 컨테이너 환경으로 옮겨야 했습니다."
   decision: "Helm 차트로 구성을 맞추고, Email은 트래픽을 나눠 단계적으로 옮겼습니다."

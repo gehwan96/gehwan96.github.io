@@ -1,7 +1,6 @@
 ---
 title: "알림톡 API 응답 개선"
 product: "카카오톡 비즈메시지"
-order: 3
 periods:
   - start: "2026.06"
     end: "2026.07"
@@ -11,7 +10,7 @@ points:
   - "큐를 발행 전에 미리 만들어 중복 생성 시도 감소"
   - "발송 검증에 쓰던 정규식의 백트래킹 제거"
 featured:
-  order: 1
+  order: 4
   metric:
     before: 800
     after: 300

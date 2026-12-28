@@ -2,7 +2,6 @@
 title: "LG U+ 전산 시스템 전환"
 product: "LG CNS"
 company: "LG CNS"
-order: 1
 periods:
   - start: "2021.01"
     end: "2022.02"

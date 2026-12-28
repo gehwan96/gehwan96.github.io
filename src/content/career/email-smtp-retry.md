@@ -1,7 +1,6 @@
 ---
 title: "SMTP 재시도 정책 개선"
 product: "Email"
-order: 7
 periods:
   - start: "2026.12"
     end: "2026.12"
@@ -11,7 +10,8 @@ points:
   - "설정이 다른 두 서버군의 같은 시간대 발송을 비교해 효과 측정"
   - "실패 확정까지 걸리는 시간 91분에서 10분으로 단축"
 featured:
-  order: 3
+  order: 2
+  title: "Email SMTP 재시도 정책 개선"
   metric:
     before: 91
     after: 10

@@ -1,7 +1,6 @@
 ---
 title: "통합 발송 플랫폼 출시"
 product: "Notification Hub"
-order: 1
 periods:
   - start: "2023.07"
     end: "2023.10"

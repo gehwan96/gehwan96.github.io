@@ -1,7 +1,6 @@
 ---
 title: "발송 성능 개선"
 product: "Email"
-order: 1
 periods:
   - start: "2022.04"
     end: "2023.07"

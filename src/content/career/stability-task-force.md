@@ -1,7 +1,6 @@
 ---
 title: "안정화 TF"
 product: "공통 인프라"
-order: 2
 periods:
   - start: "2023.08"
     end: "2023.09"

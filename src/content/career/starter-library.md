@@ -1,7 +1,6 @@
 ---
 title: "사내 Spring Boot Starter 개발"
 product: "공통 인프라"
-order: 1
 periods:
   - start: "2022.04"
     end: "2022.07"

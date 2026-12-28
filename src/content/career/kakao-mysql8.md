@@ -1,7 +1,6 @@
 ---
 title: "MySQL 8 전환 안정화"
 product: "카카오톡 비즈메시지"
-order: 2
 periods:
   - start: "2025.05"
     end: "2025.06"

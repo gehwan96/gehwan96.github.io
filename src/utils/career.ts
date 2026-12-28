@@ -37,16 +37,25 @@ export function periodText(periods: Period[]): string {
 export const detailPath = (id: string) => `/career/${id}/`;
 export const hasDetail = (career: Career) => Boolean(career.body?.trim());
 
+/** 가장 최근에 시작한 일이 먼저, 시작한 달이 같으면 늦게 끝난 일이 먼저 */
+const latest = ({ data }: Career) =>
+  Math.max(
+    ...data.periods.map(
+      ({ start, end }) => toMonth(start) * 1000 + (end ? toMonth(end) : 999)
+    )
+  );
+const byLatest = (a: Career, b: Career) =>
+  latest(b) - latest(a) || a.id.localeCompare(b.id);
+
 export async function getCareerByProduct() {
   const all = await getCollection("career");
   return products
     .map(product => ({
       product,
-      items: all
-        .filter(({ data }) => data.product === product)
-        .sort((a, b) => a.data.order - b.data.order),
+      items: all.filter(({ data }) => data.product === product).sort(byLatest),
     }))
-    .filter(({ items }) => items.length > 0);
+    .filter(({ items }) => items.length > 0)
+    .sort((a, b) => byLatest(a.items[0], b.items[0]));
 }
 
 export async function getFeatured() {

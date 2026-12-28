@@ -1,7 +1,6 @@
 ---
 title: "운영 자동화와 모니터링"
 product: "Email"
-order: 5
 periods:
   - start: "2025.06"
 result: "지표 수집, 대시보드, 알람, 운영 MCP 서버"

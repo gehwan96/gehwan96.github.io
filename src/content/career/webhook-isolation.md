@@ -1,7 +1,6 @@
 ---
 title: "느린 수신 서버 격리 (1차)"
 product: "웹훅"
-order: 1
 periods:
   - start: "2026.07"
     end: "2026.07"

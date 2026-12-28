@@ -4,7 +4,7 @@ export const profile = {
   headline: "박세환, 백엔드 개발자",
   role: "백엔드 개발자",
   intro:
-    "NHN Cloud에서 월 3~4억 건 규모의 Email 서비스와 통합 메시지 플랫폼을 개발하고 운영합니다. 느려진 원인을 찾아 숫자로 확인하고 고치는 일을 주로 합니다.",
+    "NHN Cloud에서 월 3~4억 건 규모의 Email 서비스와 통합 메시지 플랫폼을 개발하고 운영합니다. Email 하루 발송량이 약 6배로 느는 동안 처리량을 함께 키웠습니다. 느려진 원인을 찾아 숫자로 확인하고 고치는 일을 주로 합니다.",
   email: "gehwan96@gmail.com",
   github: "https://github.com/gehwan96",
   site: "https://gehwan96.github.io",
@@ -20,7 +20,7 @@ export const companies = [
   { name: "LG CNS", team: undefined, start: "2021.01", end: "2022.02" },
 ];
 
-/** 경력 화면에 나오는 순서. 새 상품을 추가하면 content.config.ts 검사도 이 목록을 따릅니다. */
+/** 쓸 수 있는 상품 이름. 화면에서는 최근에 시작한 일이 있는 상품부터 보여 줍니다. */
 export const products = [
   "Email",
   "Notification Hub",
@@ -31,14 +31,14 @@ export const products = [
 ] as const;
 
 export const highlights = [
+  {
+    value: "약 6배",
+    label: "Email 하루 발송량 증가에 맞춰 처리량 개선",
+  },
   { value: "63% 단축", label: "알림톡 발송 API 평균 응답 시간" },
   {
     value: "42% → 0%",
     label: "웹훅 소비가 멈춰 있던 시간 비율 (운영, 배포 전후)",
-  },
-  {
-    value: "5개 상품",
-    label: "개발 환경을 Kubernetes로 전환, Email은 운영까지",
   },
 ];
 

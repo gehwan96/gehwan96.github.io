@@ -44,8 +44,6 @@ const career = defineCollection({
     title: z.string(),
     company: z.string().default("NHN Cloud"),
     product: z.enum(products),
-    /** 상품 안에서 보이는 순서 */
-    order: z.number(),
     /** end 가 없으면 진행 중 */
     periods: z.array(z.object({ start: month, end: month.optional() })).min(1),
     result: z.string(),

@@ -1,0 +1,186 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import Header from "@/components/Header.astro";
+import Footer from "@/components/Footer.astro";
+import Track from "@/components/career/Track.astro";
+import {
+  detailPath,
+  getCareerByProduct,
+  hasDetail,
+  periodText,
+  years,
+} from "@/utils/career";
+import { profile } from "@/data/profile";
+
+const careerByProduct = await getCareerByProduct();
+---
+
+<Layout
+  title={`경력 | ${profile.name}`}
+  description={`${profile.name}의 프로젝트를 상품별 타임라인으로 정리했습니다.`}
+>
+  <Header />
+  <main id="main-content" class="app-layout">
+    <div class="hero">
+      <h1 class="page-title">경력</h1>
+      <p>
+        {years[0]}년부터 지금까지 한 일을 상품별로 모았습니다. 줄을 누르면 상세
+        내용이 펼쳐집니다.
+      </p>
+    </div>
+    <div class="years" aria-hidden="true">
+      <div style={`--years:${years.length}`}>
+        {years.map(year => <span>{year}</span>)}
+      </div>
+    </div>
+    {
+      careerByProduct.map(({ product, items }) => (
+        <section>
+          <h2>{product}</h2>
+          {items.map(career => (
+            <details>
+              <summary>
+                <span>
+                  <strong>{career.data.title}</strong>
+                  <em>{career.data.result}</em>
+                  <time>{periodText(career.data.periods)}</time>
+                </span>
+                <Track periods={career.data.periods} />
+                <svg viewBox="0 0 16 16" aria-hidden="true">
+                  <path d="M3 6l5 5 5-5" />
+                </svg>
+              </summary>
+              <ul>
+                {career.data.points.map(point => (
+                  <li>{point}</li>
+                ))}
+              </ul>
+              {hasDetail(career) && (
+                <a href={detailPath(career.id)}>
+                  과정 읽기<span class="sr-only">: {career.data.title}</span>
+                </a>
+              )}
+            </details>
+          ))}
+        </section>
+      ))
+    }
+  </main>
+  <Footer />
+</Layout>
+
+<style>
+  main {
+    padding-bottom: 64px;
+  }
+  .hero {
+    padding-block: clamp(28px, 5vw, 60px) clamp(28px, 4vw, 48px);
+  }
+  .hero p {
+    max-width: 38em;
+    margin-top: 16px;
+    color: var(--muted-foreground);
+    font-size: 18px;
+    line-height: 1.65;
+  }
+  .years,
+  summary {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr) 20px;
+    gap: 6px 28px;
+    align-items: center;
+  }
+  .years {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    padding-block: 8px;
+    border-bottom: 1px solid var(--border);
+    background: var(--background);
+  }
+  .years div {
+    display: grid;
+    grid-column: 2;
+    grid-template-columns: repeat(var(--years), 1fr);
+    color: var(--muted-foreground);
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+  }
+  h2 {
+    margin-top: 30px;
+    padding-bottom: 8px;
+    color: var(--accent);
+    font-size: 16px;
+    font-weight: 700;
+  }
+  details {
+    border-top: 1px solid var(--border);
+  }
+  summary {
+    padding-block: 13px;
+    cursor: pointer;
+    list-style: none;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  summary:hover strong {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  strong {
+    display: block;
+    font-size: 17px;
+    line-height: 1.4;
+  }
+  em {
+    display: block;
+    color: var(--muted-foreground);
+    font-size: 15px;
+    font-style: normal;
+    line-height: 1.5;
+  }
+  time {
+    color: var(--muted-foreground);
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+  }
+  svg {
+    width: 16px;
+    fill: none;
+    stroke: var(--muted-foreground);
+    stroke-width: 2;
+  }
+  details[open] svg {
+    transform: rotate(180deg);
+  }
+  ul {
+    display: grid;
+    gap: 4px;
+    max-width: 46em;
+    padding: 0 0 18px 1.2em;
+    list-style: disc;
+  }
+  details a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    margin: -14px 0 8px 1.2em;
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  @media (max-width: 760px) {
+    .years {
+      display: none;
+    }
+    summary {
+      grid-template-columns: minmax(0, 1fr) 20px;
+    }
+    summary > :global(.track) {
+      grid-row: 2;
+      grid-column: 1 / -1;
+      height: 12px;
+    }
+  }
+</style>

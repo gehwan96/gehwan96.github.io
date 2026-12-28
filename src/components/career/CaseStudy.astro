@@ -1,0 +1,102 @@
+---
+import type { Career } from "@/utils/career";
+
+type Props = { featured: NonNullable<Career["data"]["featured"]> };
+
+const { metric, tags, problem, decision, outcome } = Astro.props.featured;
+---
+
+{
+  metric && (
+    <div class="compare">
+      <div>
+        <span>전</span>
+        <i />
+        <b>
+          {metric.before}
+          {metric.unit}
+        </b>
+      </div>
+      <div class="after">
+        <span>후</span>
+        <i style={`width:${(metric.after / metric.before) * 100}%`} />
+        <b>
+          {metric.after}
+          {metric.unit}
+        </b>
+      </div>
+      <small>{metric.note}</small>
+    </div>
+  )
+}
+{
+  tags && (
+    <ul class="tags">
+      {tags.map(tag => (
+        <li>{tag}</li>
+      ))}
+    </ul>
+  )
+}
+<dl>
+  <dt>문제</dt><dd>{problem}</dd>
+  <dt>판단</dt><dd>{decision}</dd>
+  <dt>결과</dt><dd>{outcome}</dd>
+</dl>
+
+<style>
+  .compare {
+    display: grid;
+    gap: 6px;
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+  }
+  .compare div {
+    display: grid;
+    grid-template-columns: 3em minmax(0, 1fr) 5.5em;
+    gap: 10px;
+    align-items: center;
+  }
+  i {
+    height: 16px;
+    border-radius: 2px;
+    background: var(--border);
+  }
+  .after i {
+    background: var(--accent);
+  }
+  .compare b {
+    font-size: 16px;
+  }
+  .after b {
+    color: var(--accent);
+  }
+  small {
+    color: var(--muted-foreground);
+    font-size: 13px;
+  }
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .tags li {
+    padding: 3px 11px;
+    border: 1.5px solid var(--accent);
+    border-radius: 4px;
+    color: var(--accent);
+    font-size: 15px;
+    font-weight: 600;
+  }
+  dl {
+    display: grid;
+    grid-template-columns: 3em minmax(0, 1fr);
+    gap: 6px 10px;
+  }
+  dt {
+    color: var(--muted-foreground);
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.85;
+  }
+</style>

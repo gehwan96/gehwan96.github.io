@@ -30,7 +30,7 @@ jobs:
           npx --yes playwright@1 install --with-deps chromium
           npx --yes astro preview --host 127.0.0.1 --port 4321 &
           npx --yes wait-on http://127.0.0.1:4321/resume/
-          npx --yes playwright@1 pdf --wait-for-timeout=1000 http://127.0.0.1:4321/resume/ dist/resume.pdf
+          npx --yes playwright@1 pdf --paper-format=A4 --wait-for-timeout=1500 http://127.0.0.1:4321/resume/ dist/resume.pdf
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

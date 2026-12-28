@@ -1,5 +1,6 @@
 ---
 title: Resilience4j로 Exponential Backoff And Jitter 도입하기
+featured: true
 pubDatetime: 2023-09-16T09:00:00+09:00
 description: Exponential Backoff와 Jitter의 개념을 살펴보고 Resilience4j-retry의 RetryConfig·IntervalFunction으로 적용하는 방법과 주의점을 설명합니다.
 tags:

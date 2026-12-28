@@ -1,5 +1,6 @@
 ---
 title: Email 발송 로직 리팩토링
+featured: true
 pubDatetime: 2023-08-03T09:00:00+09:00
 description: 일반·대량·태그 세 가지 이메일 발송 로직을 MailInfo 기반 단일 구조로 통합하고 Strangler Fig 패턴으로 전환한 설계를 정리합니다.
 tags:

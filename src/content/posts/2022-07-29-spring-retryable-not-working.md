@@ -1,5 +1,6 @@
 ---
 title: 재시도 로직 미동작 이슈 회고
+featured: true
 pubDatetime: 2022-07-29T09:00:00+09:00
 description: spring-retry @Retryable이 동작하지 않은 원인을 JDK Dynamic Proxy와 CGLIB Proxy의 차이, final 메소드 제약으로 풀어냅니다.
 tags:

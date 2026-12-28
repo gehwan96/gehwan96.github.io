@@ -1,30 +1,45 @@
 ---
 import type { HTMLAttributes } from "astro/types";
-import Socials from "./Socials.astro";
-import { useTranslations } from "@/i18n";
+import { profile } from "@/data/profile";
 
 type Props = {
   noMarginTop?: boolean;
 } & HTMLAttributes<"footer">;
 
 const { noMarginTop = false, class: className, ...attrs } = Astro.props;
-
-const t = useTranslations(Astro.currentLocale);
-const currentYear = new Date().getFullYear();
 ---
 
-<footer
-  class:list={["app-layout", { "mt-auto": !noMarginTop }, className]}
-  {...attrs}
->
-  <div
-    class="border-border flex flex-col items-center justify-between border-t py-6 sm:flex-row-reverse sm:py-4"
-  >
-    <Socials />
-    <div class="my-2 flex flex-col items-center whitespace-nowrap sm:flex-row">
-      <span>{t.footer.copyright} &#169; {currentYear}</span>
-      <span class="hidden sm:inline">&nbsp;|&nbsp;</span>
-      <span>{t.footer.allRightsReserved}</span>
-    </div>
+<footer class:list={[{ "mt-auto": !noMarginTop }, className]} {...attrs}>
+  <div class="app-layout bar">
+    <b>{profile.name}</b>
+    <a href={`mailto:${profile.email}`}>{profile.email}</a>
+    <a href={profile.github}>GitHub</a>
+    <a href="/rss.xml">RSS</a>
+    <a href="/resume/">이력서</a>
   </div>
+  <div class="mail-stripe" aria-hidden="true"></div>
 </footer>
+
+<style>
+  footer {
+    background: var(--field);
+    color: #fff;
+  }
+  .bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 28px;
+    padding-block: 26px;
+  }
+  b {
+    margin-right: auto;
+  }
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+</style>

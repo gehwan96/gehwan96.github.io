@@ -1,0 +1,46 @@
+---
+import { barStyle, years, type Period } from "@/utils/career";
+
+type Props = { periods: Period[]; onField?: boolean };
+
+const { periods, onField = false } = Astro.props;
+
+// 진행 중인 막대를 마지막에 그려야 끝의 빨간 표시가 가려지지 않습니다.
+const bars = [...periods].sort((a, b) => Number(!a.end) - Number(!b.end));
+---
+
+<span
+  class:list={["track", { field: onField }]}
+  style={`--years:${years.length}`}
+  aria-hidden="true"
+>
+  {bars.map(p => <i class:list={[{ now: !p.end }]} style={barStyle(p)} />)}
+</span>
+
+<style>
+  .track {
+    --line: var(--border);
+    --bar: var(--accent);
+    --tip: var(--mark);
+    position: relative;
+    display: block;
+    height: 20px;
+    background: linear-gradient(90deg, var(--line) 1px, transparent 1px) 0 0 /
+      calc(100% / var(--years)) 100%;
+  }
+  .field {
+    --line: #ffffff40;
+    --bar: #ffffff8c;
+    --tip: var(--mark-on-field);
+  }
+  i {
+    position: absolute;
+    inset-block: 2px;
+    border-radius: 2px;
+    background: var(--bar);
+  }
+  .now {
+    border-right: 7px solid var(--tip);
+    border-radius: 2px 0 0 2px;
+  }
+</style>

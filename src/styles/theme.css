@@ -7,28 +7,43 @@
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
   --color-border: var(--border);
-  --font-app: var(--font-google-sans-code);
+  --font-app: var(--font-pretendard);
+}
+
+:root {
+  --font-pretendard:
+    "Pretendard Variable", Pretendard, "Apple SD Gothic Neo", "Malgun Gothic",
+    sans-serif;
 }
 
 /* Light theme values */
 :root,
 [data-theme="light"] {
-  --background: #fdfdfd;
-  --foreground: #282728;
-  --accent: #006cac;
+  color-scheme: light;
+  --background: #ffffff;
+  --foreground: #121a2b;
+  --accent: #1c4da6;
   --accent-foreground: #ffffff;
-  --muted: #e6e6e6;
-  --muted-foreground: #6b7280;
-  --border: #ece9e9;
+  --muted: #e9edf5;
+  --muted-foreground: #55607a;
+  --border: #d9deea;
+  /* 파란 바탕, 그 위의 보조 글자, 진행 중 표시 */
+  --field: #1c4da6;
+  --on-field: #dbe6ff;
+  --mark: #cf3328;
+  --mark-on-field: #ff6a5c;
 }
 
 /* Dark theme values */
 [data-theme="dark"] {
-  --background: #212737;
-  --foreground: #eaedf3;
-  --accent: #ff6b01;
-  --accent-foreground: #ffffff;
-  --muted: #343f60;
-  --muted-foreground: #afb9ca;
-  --border: #ab4b08;
+  color-scheme: dark;
+  --background: #0d1526;
+  --foreground: #e8edf7;
+  --accent: #8db4ff;
+  --accent-foreground: #0d1526;
+  --muted: #1b2740;
+  --muted-foreground: #a3b0c9;
+  --border: #2a3650;
+  --field: #173c84;
+  --mark: #ff7a6e;
 }

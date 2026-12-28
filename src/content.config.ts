@@ -2,6 +2,7 @@ import { defineCollection } from "astro:content";
 import { z } from "astro/zod";
 import { glob } from "astro/loaders";
 import config from "@/config";
+import { products } from "@/data/profile";
 
 export const BLOG_PATH = "src/content/posts";
 
@@ -34,4 +35,41 @@ const pages = defineCollection({
   }),
 });
 
-export const collections = { posts, pages };
+const month = z.string().regex(/^\d{4}\.(0[1-9]|1[0-2])$/, "YYYY.MM 형식");
+
+/** 프로젝트 1개 = 파일 1개. 본문을 쓰면 /career/<파일 이름>/ 상세 페이지가 생깁니다. */
+const career = defineCollection({
+  loader: glob({ pattern: "**/[^_]*.md", base: "./src/content/career" }),
+  schema: z.object({
+    title: z.string(),
+    company: z.string().default("NHN Cloud"),
+    product: z.enum(products),
+    /** 상품 안에서 보이는 순서 */
+    order: z.number(),
+    /** end 가 없으면 진행 중 */
+    periods: z.array(z.object({ start: month, end: month.optional() })).min(1),
+    result: z.string(),
+    points: z.array(z.string()).min(1),
+    /** 있으면 홈과 이력서의 대표 프로젝트에 나옵니다. */
+    featured: z
+      .object({
+        order: z.number(),
+        title: z.string().optional(),
+        metric: z
+          .object({
+            before: z.number().positive(),
+            after: z.number().nonnegative(),
+            unit: z.string(),
+            note: z.string(),
+          })
+          .optional(),
+        tags: z.array(z.string()).optional(),
+        problem: z.string(),
+        decision: z.string(),
+        outcome: z.string(),
+      })
+      .optional(),
+  }),
+});
+
+export const collections = { posts, pages, career };

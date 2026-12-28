@@ -1,136 +1,344 @@
 ---
 import { getCollection } from "astro:content";
-import { getRelativeLocaleUrl } from "astro:i18n";
-import IconRss from "@/assets/icons/IconRss.svg";
-import IconArrowRight from "@/assets/icons/IconArrowRight.svg";
 import Layout from "@/layouts/Layout.astro";
 import Header from "@/components/Header.astro";
 import Footer from "@/components/Footer.astro";
-import Socials from "@/components/Socials.astro";
-import Card from "@/components/Card.astro";
-import LinkButton from "@/components/LinkButton.astro";
+import Track from "@/components/career/Track.astro";
+import CaseStudy from "@/components/career/CaseStudy.astro";
+import { aiSteps, awards, highlights, profile } from "@/data/profile";
+import {
+  detailPath,
+  getCareerByProduct,
+  getFeatured,
+  hasDetail,
+  years,
+} from "@/utils/career";
+import { getPostUrl } from "@/utils/getPostPaths";
 import { getSortedPosts } from "@/utils/getSortedPosts";
-import { useTranslations } from "@/i18n";
-import config from "@/config";
 
-const { socials, posts: postsConfig } = config;
+const careerByProduct = await getCareerByProduct();
+const featured = await getFeatured();
 
-const locale = Astro.currentLocale ?? config.site.lang;
-const t = useTranslations(locale);
-
-const posts = await getCollection("posts");
-const sortedPosts = getSortedPosts(posts);
-const featuredPosts = sortedPosts.filter(({ data }) => data.featured);
-const recentPosts = sortedPosts.filter(({ data }) => !data.featured);
-const homePath = getRelativeLocaleUrl(locale, "");
+// frontmatter 에 featured: true 를 쓴 글을 먼저 보여 줍니다.
+const sorted = getSortedPosts(await getCollection("posts"));
+const posts = [
+  ...sorted.filter(({ data }) => data.featured),
+  ...sorted.filter(({ data }) => !data.featured),
+].slice(0, 3);
+const monthOf = (date: Date) =>
+  `${date.getFullYear()}.${String(date.getMonth() + 1).padStart(2, "0")}`;
 ---
 
-<Layout>
+<Layout title={profile.headline} description={profile.intro}>
   <Header />
-  <main
-    id="main-content"
-    data-layout="index"
-    data-home-path={homePath}
-    class="app-layout my-1"
-  >
-    <section id="hero" class="border-border border-b pt-8 pb-6">
-      <h1 class="my-4 inline-block text-4xl font-bold sm:my-8 sm:text-5xl">
-        안녕하세요
-      </h1>
-      <a
-        target="_blank"
-        href={`${import.meta.env.BASE_URL.replace(/\/?$/, "/")}rss.xml`}
-        class="inline-block"
-        aria-label="RSS Feed"
-        title="RSS Feed"
-      >
-        <IconRss
-          width={20}
-          height={20}
-          class="stroke-accent scale-125 stroke-3 rtl:-rotate-90"
-        />
-        <span class="sr-only">RSS Feed</span>
-      </a>
+  <main id="main-content">
+    <div class="app-layout hero">
+      <h1 class="page-title">{profile.headline}</h1>
+      <p>{profile.intro}</p>
+    </div>
 
-      <p>
-        NHN Cloud에서 Email 서비스 백엔드를 개발·운영하는 박세환입니다.
-        일하면서 배운 것과 삽질 기록을 남깁니다.
-      </p>
-      <p class="mt-2">
-        경력은{" "}
-        <LinkButton
-          class="hover:text-accent underline decoration-dashed underline-offset-4"
-          href="/resume"
-        >
-          Resume
-        </LinkButton>{" "}
-        에서 확인할 수 있습니다.
-      </p>
-      {
-        socials.length > 0 && (
-          <div class="mt-4 flex max-sm:flex-col sm:items-center">
-            <div class="me-2 mb-1 whitespace-nowrap sm:mb-0">
-              {t.home.socialLinks}:
+    <section class="field band" aria-label="주요 성과와 경력 흐름">
+      <div class="app-layout">
+        <div class="nums">
+          {
+            highlights.map(({ value, label }) => (
+              <p>
+                <b>{value}</b>
+                <span>{label}</span>
+              </p>
+            ))
+          }
+        </div>
+        <div class="lanes">
+          <div class="axis" aria-hidden="true">
+            <div style={`--years:${years.length}`}>
+              {years.map(year => <span>{year}</span>)}
             </div>
-            <Socials />
           </div>
-        )
-      }
+          {
+            [...careerByProduct].reverse().map(({ product, items }) => (
+              <div class="lane">
+                <span>{product}</span>
+                <Track
+                  periods={items.flatMap(({ data }) => data.periods)}
+                  onField
+                />
+              </div>
+            ))
+          }
+        </div>
+        <p class="key">
+          <i></i>끝이 빨간 막대는 지금도 하는 일입니다. 겹쳐서 밝아진 곳은 여러
+          일을 함께 한 기간입니다.
+        </p>
+        <a class="go" href="/career/">경력 자세히 보기</a>
+      </div>
     </section>
 
-    {
-      featuredPosts.length > 0 && (
-        <section
-          id="featured"
-          class:list={[
-            "pt-12 pb-6",
-            { "border-border border-b": recentPosts.length > 0 },
-          ]}
-        >
-          <h2 class="text-2xl font-semibold tracking-wide">
-            {t.home.featured}
-          </h2>
-          <ul>
-            {featuredPosts.map(data => (
-              <Card variant="h3" {...data} />
-            ))}
-          </ul>
-        </section>
-      )
-    }
+    <section class="app-layout band">
+      <h2 class="section-title">대표 프로젝트</h2>
+      <div class="projects">
+        {
+          featured.map(career => (
+            <article>
+              <h3>{career.data.featured!.title ?? career.data.title}</h3>
+              <CaseStudy featured={career.data.featured!} />
+              {hasDetail(career) && (
+                <a class="go" href={detailPath(career.id)}>
+                  과정 읽기
+                  <span class="sr-only">
+                    : {career.data.featured!.title ?? career.data.title}
+                  </span>
+                </a>
+              )}
+            </article>
+          ))
+        }
+      </div>
+    </section>
 
-    {
-      recentPosts.length > 0 && (
-        <section id="recent-posts" class="pt-12 pb-6">
-          <h2 class="text-2xl font-semibold tracking-wide">
-            {t.home.recentPosts}
-          </h2>
-          <ul>
-            {recentPosts.slice(0, postsConfig.perIndex).map(data => (
-              <Card variant="h3" {...data} />
-            ))}
-          </ul>
-        </section>
-      )
-    }
+    <section class="rule">
+      <div class="app-layout band">
+        <h2 class="section-title">AI로 바꾼 개발 방식</h2>
+        <ol class="steps">
+          {
+            aiSteps.map(({ date, title, text }) => (
+              <li>
+                <time>{date}</time>
+                <b>{title}</b>
+                <p>{text}</p>
+              </li>
+            ))
+          }
+        </ol>
+      </div>
+    </section>
 
-    <div class="my-8 text-center">
-      <LinkButton href={getRelativeLocaleUrl(locale, "posts")}>
-        {t.home.allPosts}
-        <IconArrowRight class="inline-block rtl:-rotate-180" />
-      </LinkButton>
-    </div>
+    <section class="rule">
+      <div class="app-layout band two">
+        <div>
+          <h2 class="section-title">글</h2>
+          <ul class="plain">
+            {
+              posts.map(({ id, data, filePath }) => (
+                <li>
+                  <a href={getPostUrl(id, filePath, Astro.currentLocale)}>
+                    {data.title}
+                  </a>
+                  <time>{monthOf(data.pubDatetime)}</time>
+                </li>
+              ))
+            }
+          </ul>
+          <a class="go" href="/posts/">글 전체 보기</a>
+        </div>
+        <div>
+          <h2 class="section-title">수상, 자격</h2>
+          <ul class="plain">
+            {
+              awards.map(({ title, date }) => (
+                <li>
+                  <b>{title}</b>
+                  <time>{date}</time>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </div>
+    </section>
   </main>
   <Footer />
 </Layout>
 
 <script>
   document.addEventListener("astro:page-load", () => {
-    const indexLayout = (document.querySelector("#main-content") as HTMLElement)
-      ?.dataset;
-    const baseRoot = import.meta.env.BASE_URL.replace(/\/?$/, "/");
-    if (indexLayout?.layout) {
-      sessionStorage.setItem("backUrl", indexLayout.homePath ?? baseRoot);
+    if (window.location.pathname === "/") {
+      sessionStorage.setItem("backUrl", "/");
     }
   });
 </script>
+
+<style>
+  .band {
+    padding-block: clamp(40px, 6vw, 76px);
+  }
+  .hero {
+    padding-block: clamp(28px, 5vw, 60px) clamp(28px, 4vw, 48px);
+  }
+  .hero p {
+    max-width: 38em;
+    margin-top: 16px;
+    color: var(--muted-foreground);
+    font-size: 18px;
+    line-height: 1.65;
+  }
+  .field {
+    background: var(--field);
+    color: #fff;
+  }
+  .rule {
+    border-top: 1px solid var(--border);
+  }
+  .section-title {
+    margin-bottom: 26px;
+  }
+  .nums {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px 36px;
+  }
+  .nums b {
+    display: block;
+    font-size: clamp(30px, 4.6vw, 48px);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+  }
+  .nums span {
+    display: block;
+    margin-top: 6px;
+    color: var(--on-field);
+    font-size: 15px;
+    line-height: 1.5;
+  }
+  .lanes {
+    margin-top: 40px;
+  }
+  .axis {
+    padding-left: 142px;
+  }
+  .axis div {
+    display: grid;
+    grid-template-columns: repeat(var(--years), 1fr);
+    color: var(--on-field);
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+  }
+  .lane {
+    display: grid;
+    grid-template-columns: 130px minmax(0, 1fr);
+    gap: 12px;
+    align-items: center;
+    padding-block: 5px;
+    font-size: 15px;
+    font-weight: 600;
+  }
+  .key {
+    margin-top: 14px;
+    color: var(--on-field);
+    font-size: 14px;
+  }
+  .key i {
+    display: inline-block;
+    width: 7px;
+    height: 14px;
+    margin-right: 7px;
+    background: var(--mark-on-field);
+    vertical-align: -2px;
+  }
+  .go {
+    display: inline-flex;
+    align-items: center;
+    justify-self: start;
+    min-height: 44px;
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  .projects {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 44px 56px;
+  }
+  article {
+    display: grid;
+    align-content: start;
+    gap: 16px;
+    padding-top: 18px;
+    border-top: 2px solid var(--foreground);
+  }
+  h3 {
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.35;
+    letter-spacing: -0.01em;
+  }
+  .steps {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 26px;
+  }
+  .steps li {
+    padding-top: 12px;
+    border-top: 4px solid var(--accent);
+  }
+  time {
+    color: var(--muted-foreground);
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+  }
+  .steps b {
+    display: block;
+    margin-block: 2px 6px;
+    font-size: 17px;
+    line-height: 1.4;
+  }
+  .steps p {
+    color: var(--muted-foreground);
+    font-size: 15px;
+  }
+  .two {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    gap: 44px 64px;
+  }
+  .plain li {
+    display: grid;
+    padding-block: 12px;
+    border-top: 1px solid var(--border);
+  }
+  .plain a {
+    font-weight: 600;
+  }
+  .plain a:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  @media (max-width: 760px) {
+    .projects,
+    .two {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .steps {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .lane {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 2px;
+      font-size: 14px;
+    }
+    .axis {
+      padding-left: 0;
+    }
+  }
+  @media (max-width: 520px) {
+    .nums,
+    .steps {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .nums p {
+      display: grid;
+      grid-template-columns: minmax(0, 9.5em) minmax(0, 1fr);
+      gap: 12px;
+      align-items: center;
+    }
+    .nums b {
+      font-size: 28px;
+    }
+    .nums span {
+      margin: 0;
+      font-size: 14px;
+    }
+  }
+</style>

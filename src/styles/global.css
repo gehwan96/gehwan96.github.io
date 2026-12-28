@@ -16,22 +16,52 @@
   #main-content {
     @apply outline-accent outline-offset-1 focus-visible:no-underline focus-visible:outline-2 focus-visible:outline-dashed;
   }
+  body {
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
   button:not(:disabled),
   [role="button"]:not(:disabled) {
     cursor: pointer;
   }
 }
 
+/* 글을 읽는 폭 */
 @utility max-w-app {
-  @apply max-w-3xl;
+  max-width: 46rem;
 }
 
+/* 모든 화면이 함께 쓰는 바깥 폭 */
 @utility app-layout {
-  @apply max-w-app mx-auto w-full px-4;
+  @apply mx-auto w-full;
+  max-width: 1120px;
+  padding-inline: max(5vw, 16px);
 }
 
-@utility active-nav {
-  @apply underline decoration-wavy decoration-2 underline-offset-8;
+.page-title {
+  font-size: clamp(34px, 5.4vw, 52px);
+  line-height: 1.12;
+  letter-spacing: -0.025em;
+  font-weight: 800;
+}
+
+.section-title {
+  font-size: clamp(25px, 3.2vw, 34px);
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  font-weight: 800;
+}
+
+.mail-stripe {
+  height: 10px;
+  flex: none;
+  background: repeating-linear-gradient(
+    -55deg,
+    #cf3328 0 18px,
+    #fff 18px 32px,
+    #1c4da6 32px 50px,
+    #fff 50px 64px
+  );
 }
 
 :target {
@@ -44,6 +74,7 @@
   footer,
   nav,
   #back-to-top,
+  .mail-stripe,
   .print\:hidden {
     display: none !important;
   }

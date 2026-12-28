@@ -1,0 +1,73 @@
+---
+import { getCollection, render } from "astro:content";
+import Layout from "@/layouts/Layout.astro";
+import Header from "@/components/Header.astro";
+import Footer from "@/components/Footer.astro";
+import CaseStudy from "@/components/career/CaseStudy.astro";
+import { hasDetail, periodText, type Career } from "@/utils/career";
+import { profile } from "@/data/profile";
+
+export async function getStaticPaths() {
+  const careers = await getCollection("career");
+  return careers
+    .filter(hasDetail)
+    .map(career => ({ params: { slug: career.id }, props: { career } }));
+}
+
+type Props = { career: Career };
+
+const { career } = Astro.props;
+const { product, periods, result, featured } = career.data;
+const title = featured?.title ?? career.data.title;
+const { Content } = await render(career);
+---
+
+<Layout title={`${title} | ${profile.name}`} description={result}>
+  <Header />
+  <main id="main-content" class="app-layout">
+    <a class="back" href="/career/">경력 전체 보기</a>
+    <h1 class="page-title">{title}</h1>
+    <p class="meta">{product}, {periodText(periods)}</p>
+    {
+      featured && (
+        <div class="summary">
+          <CaseStudy {featured} />
+        </div>
+      )
+    }
+    <article class="app-prose">
+      <Content />
+    </article>
+  </main>
+  <Footer />
+</Layout>
+
+<style>
+  main {
+    padding-block: 20px 72px;
+  }
+  .back {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    margin-bottom: 12px;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  .meta {
+    margin-top: 14px;
+    color: var(--muted-foreground);
+    font-variant-numeric: tabular-nums;
+  }
+  .summary {
+    display: grid;
+    gap: 20px;
+    max-width: 46rem;
+    margin-block: 32px 40px;
+    padding-top: 22px;
+    border-top: 2px solid var(--foreground);
+  }
+  article {
+    max-width: 46rem;
+  }
+</style>

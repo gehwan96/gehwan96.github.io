@@ -1,35 +1,309 @@
 ---
-import { getEntry, render } from "astro:content";
 import Layout from "@/layouts/Layout.astro";
 import Header from "@/components/Header.astro";
-import Breadcrumb from "@/components/Breadcrumb.astro";
-import Main from "@/components/Main.astro";
 import Footer from "@/components/Footer.astro";
-import config from "@/config";
+import { awards, companies, profile, skills } from "@/data/profile";
+import { getCareerByProduct, getFeatured, periodText } from "@/utils/career";
 
-const resume = await getEntry("pages", "resume");
+const careerByProduct = await getCareerByProduct();
+const featured = await getFeatured();
 
-if (!resume) {
-  throw new Error("Missing content entry: `resume.md` in `src/content/pages/`");
-}
-
-const { Content } = await render(resume);
+const careerOf = (company: string) =>
+  careerByProduct
+    .map(({ product, items }) => ({
+      product,
+      items: items.filter(({ data }) => data.company === company),
+    }))
+    .filter(({ items }) => items.length > 0);
 ---
 
 <Layout
-  title={`${resume.data.title} | ${config.site.title}`}
-  description={resume.data.description}
+  title={`이력서 | ${profile.name}`}
+  description={`${profile.headline} 경력기술서`}
 >
   <Header />
+  <main id="main-content" class="app-layout">
+    <div class="intro print:hidden">
+      <h1 class="page-title">이력서</h1>
+      <p>아래 내용을 A4 두 쪽 PDF로 받을 수 있습니다.</p>
+      <a class="download" href="/resume.pdf" data-astro-reload>PDF 내려받기</a>
+    </div>
 
-  <Breadcrumb />
+    <div class="sheet">
+      <div class="head">
+        <div>
+          <p class="name">{profile.name}</p>
+          <p class="role">{profile.role}</p>
+        </div>
+        <p class="contact">
+          <a href={`mailto:${profile.email}`}>{profile.email}</a>
+          <a href={profile.github}>{profile.github.replace("https://", "")}</a>
+          <a href={profile.site}>{profile.site.replace("https://", "")}</a>
+        </p>
+      </div>
+      <p class="about">{profile.intro}</p>
 
-  <Main pageTitle={resume.data.title} class="app-prose">
-    <p class="print:hidden">
-      <a href="/resume.pdf" class="hover:text-accent underline decoration-dashed underline-offset-4">PDF 다운로드</a>
-    </p>
-    <Content />
-  </Main>
+      <h2>대표 프로젝트</h2>
+      <div class="cases">
+        {
+          featured.map(({ data }) => {
+            const { title, metric, problem, decision, outcome } =
+              data.featured!;
+            return (
+              <article>
+                <h3>{title ?? data.title}</h3>
+                <p class="metric">
+                  {metric ? (
+                    <b>
+                      {metric.before}
+                      {metric.unit} → {metric.after}
+                      {metric.unit}
+                    </b>
+                  ) : (
+                    <b>{data.result}</b>
+                  )}
+                  <time>{periodText(data.periods)}</time>
+                </p>
+                <p>
+                  {problem} {decision} {outcome}
+                </p>
+              </article>
+            );
+          })
+        }
+      </div>
 
+      <h2>기술</h2>
+      <dl class="skills">
+        {
+          skills.map(({ name, items }) => (
+            <div>
+              <dt>{name}</dt>
+              <dd>{items}</dd>
+            </div>
+          ))
+        }
+      </dl>
+
+      <h2>수상, 자격</h2>
+      <ul class="awards">
+        {
+          awards.map(({ title, date }) => (
+            <li>
+              {title} <time>{date}</time>
+            </li>
+          ))
+        }
+      </ul>
+
+      <h2 class="career">경력</h2>
+      {
+        companies.map(({ name, team, start, end }) => (
+          <section>
+            <p class="company">
+              <b>{name}</b>
+              {team && <span>{team}</span>}
+              <time>
+                {start} ~ {end ?? "현재"}
+              </time>
+            </p>
+            {careerOf(name).map(({ product, items }) => (
+              <div class="product">
+                {product !== name && <h3>{product}</h3>}
+                {items.map(({ data }) => (
+                  <div class="job">
+                    <time>{periodText(data.periods)}</time>
+                    <div>
+                      <p>
+                        <b>{data.title}</b>
+                        <span>{data.result}</span>
+                      </p>
+                      {/* 대표 프로젝트는 위에서 설명했으므로 결과 한 줄만 둡니다. */}
+                      {!data.featured && (
+                        <ul>
+                          {data.points.map(point => (
+                            <li>{point}</li>
+                          ))}
+                        </ul>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ))}
+          </section>
+        ))
+      }
+    </div>
+  </main>
   <Footer />
 </Layout>
+
+<style is:global>
+  @page {
+    size: A4;
+    margin: 12mm 14mm;
+  }
+</style>
+
+<style>
+  .intro {
+    padding-block: clamp(28px, 5vw, 60px) 28px;
+  }
+  .intro p {
+    margin-top: 14px;
+    color: var(--muted-foreground);
+    font-size: 18px;
+  }
+  .download {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    margin-top: 16px;
+    padding-inline: 18px;
+    border-radius: 4px;
+    background: var(--field);
+    color: #fff;
+    font-weight: 700;
+  }
+  .sheet {
+    max-width: 860px;
+    margin-bottom: 64px;
+    padding-top: 24px;
+    border-top: 2px solid var(--foreground);
+    font-size: 15px;
+    line-height: 1.6;
+  }
+  .head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: 8px 32px;
+  }
+  .name {
+    font-size: 2em;
+    font-weight: 800;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+  }
+  .role,
+  time,
+  .job span {
+    color: var(--muted-foreground);
+  }
+  .contact {
+    display: grid;
+    justify-items: end;
+  }
+  .about {
+    margin-top: 1em;
+  }
+  time {
+    font-variant-numeric: tabular-nums;
+  }
+  h2 {
+    margin-block: 1.7em 0.7em;
+    padding-bottom: 0.3em;
+    border-bottom: 1.5px solid var(--foreground);
+    font-size: 1.2em;
+    font-weight: 800;
+  }
+  .cases {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.2em 2em;
+  }
+  .cases h3 {
+    font-size: 1.08em;
+    font-weight: 700;
+  }
+  .metric {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1em;
+  }
+  .metric b {
+    color: var(--accent);
+  }
+  .skills {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.2em 2em;
+  }
+  .skills div {
+    display: grid;
+    grid-template-columns: 6em minmax(0, 1fr);
+  }
+  .skills dt,
+  .company b,
+  .job b {
+    font-weight: 700;
+  }
+  .awards {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.2em 2em;
+  }
+  .company {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 0.8em;
+    margin-top: 1em;
+  }
+  .company b {
+    font-size: 1.12em;
+  }
+  .company time {
+    margin-left: auto;
+  }
+  .product h3 {
+    margin-top: 0.8em;
+    color: var(--accent);
+    font-weight: 700;
+  }
+  .job {
+    display: grid;
+    grid-template-columns: 9.6em minmax(0, 1fr);
+    gap: 0 1em;
+    margin-top: 0.35em;
+    break-inside: avoid;
+  }
+  .job span {
+    margin-left: 0.6em;
+  }
+  .job ul {
+    padding-left: 1.1em;
+    list-style: disc;
+  }
+  @media (max-width: 640px) {
+    .cases,
+    .skills,
+    .job {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .contact {
+      justify-items: start;
+    }
+    .job span {
+      display: block;
+      margin-left: 0;
+    }
+  }
+  @media print {
+    main {
+      max-width: none;
+      padding: 0;
+    }
+    .sheet {
+      max-width: none;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      font-size: 8.6pt;
+      line-height: 1.45;
+    }
+  }
+</style>

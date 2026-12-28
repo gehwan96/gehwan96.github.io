@@ -4,7 +4,7 @@ product: "공통 인프라"
 order: 3
 periods:
   - start: "2025.07"
-    end: "2026.06"
+    end: "2026.02"
 result: "5개 상품의 개발 환경과 Email 운영 환경 전환"
 points:
   - "내부 구조 설계와 Helm 차트 작성"

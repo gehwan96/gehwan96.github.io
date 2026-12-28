@@ -3,10 +3,17 @@ import Layout from "@/layouts/Layout.astro";
 import Header from "@/components/Header.astro";
 import Footer from "@/components/Footer.astro";
 import { awards, companies, profile, skills } from "@/data/profile";
-import { getCareerByProduct, getFeatured, periodText } from "@/utils/career";
+import {
+  fullTitle,
+  getCareerByProduct,
+  getCases,
+  getProjects,
+  periodText,
+} from "@/utils/career";
 
 const careerByProduct = await getCareerByProduct();
-const featured = await getFeatured();
+const projects = await getProjects();
+const cases = await getCases();
 
 const careerOf = (company: string) =>
   careerByProduct
@@ -46,27 +53,55 @@ const careerOf = (company: string) =>
       <h2>대표 프로젝트</h2>
       <div class="cases">
         {
-          featured.map(({ data }) => {
-            const { title, metric, problem, decision, outcome } =
-              data.featured!;
+          projects.map(career => (
+            <article>
+              <div class="top">
+                <h3>{fullTitle(career)}</h3>
+                <time>{periodText(career.data.periods)}</time>
+              </div>
+              <p class="metric">{career.data.result}</p>
+              <p>{career.data.project!.summary}</p>
+              <ul>
+                {career.data.points.map(point => (
+                  <li>{point}</li>
+                ))}
+              </ul>
+            </article>
+          ))
+        }
+      </div>
+
+      <h2>문제 해결 사례</h2>
+      <div class="cases">
+        {
+          cases.map(career => {
+            const { data } = career;
+            const { metric, problem, decision, outcome } = data.caseStudy!;
             return (
               <article>
-                <h3>{title ?? data.title}</h3>
-                <p class="metric">
-                  {metric ? (
-                    <b>
-                      {metric.before}
-                      {metric.unit} → {metric.after}
-                      {metric.unit}
-                    </b>
-                  ) : (
-                    <b>{data.result}</b>
-                  )}
+                <div class="top">
+                  <h3>{fullTitle(career)}</h3>
                   <time>{periodText(data.periods)}</time>
+                </div>
+                <p class="metric">
+                  {metric
+                    ? `${metric.label} ${metric.beforeText ?? `${metric.before}${metric.unit}`} → ${metric.afterText ?? `${metric.after}${metric.unit}`}`
+                    : data.result}
                 </p>
-                <p>
-                  {problem} {decision} {outcome}
-                </p>
+                <dl>
+                  <>
+                    <dt>문제</dt>
+                    <dd>{problem}</dd>
+                  </>
+                  <>
+                    <dt>판단</dt>
+                    <dd>{decision}</dd>
+                  </>
+                  <>
+                    <dt>결과</dt>
+                    <dd>{outcome}</dd>
+                  </>
+                </dl>
               </article>
             );
           })
@@ -118,8 +153,8 @@ const careerOf = (company: string) =>
                         <b>{data.title}</b>
                         <span>{data.result}</span>
                       </p>
-                      {/* 대표 프로젝트는 위에서 설명했으므로 결과 한 줄만 둡니다. */}
-                      {!data.featured && (
+                      {/* 위 두 섹션에서 설명한 일은 결과 한 줄만 둡니다. */}
+                      {!data.project && !data.caseStudy?.order && (
                         <ul>
                           {data.points.map(point => (
                             <li>{point}</li>
@@ -218,14 +253,25 @@ const careerOf = (company: string) =>
     font-size: 1.08em;
     font-weight: 700;
   }
-  .metric {
+  .top {
     display: flex;
+    flex-wrap: wrap;
     align-items: baseline;
     justify-content: space-between;
-    gap: 1em;
+    gap: 0 1em;
   }
-  .metric b {
+  .metric {
     color: var(--accent);
+    font-weight: 700;
+  }
+  .cases dl {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0 0.7em;
+  }
+  .cases dt {
+    color: var(--muted-foreground);
+    font-weight: 700;
   }
   .skills {
     display: grid;
@@ -274,6 +320,7 @@ const careerOf = (company: string) =>
   .job span {
     margin-left: 0.6em;
   }
+  .cases ul,
   .job ul {
     padding-left: 1.1em;
     list-style: disc;
@@ -304,6 +351,18 @@ const careerOf = (company: string) =>
       border: 0;
       font-size: 8.6pt;
       line-height: 1.45;
+    }
+    h2 {
+      margin-block: 1.35em 0.55em;
+    }
+    /* 제목만 쪽 끝에 남지 않게 합니다. */
+    h2,
+    .company,
+    .product h3 {
+      break-after: avoid;
+    }
+    .cases article {
+      break-inside: avoid;
     }
     /* A4 두 쪽에 맞추려고 세부 항목을 두 단으로 놓습니다. */
     .job ul {

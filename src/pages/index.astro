@@ -8,16 +8,20 @@ import CaseStudy from "@/components/career/CaseStudy.astro";
 import { aiSteps, awards, highlights, profile } from "@/data/profile";
 import {
   detailPath,
+  fullTitle,
   getCareerByProduct,
-  getFeatured,
+  getCases,
+  getProjects,
   hasDetail,
+  periodText,
   years,
 } from "@/utils/career";
 import { getPostUrl } from "@/utils/getPostPaths";
 import { getSortedPosts } from "@/utils/getSortedPosts";
 
 const careerByProduct = await getCareerByProduct();
-const featured = await getFeatured();
+const projects = await getProjects();
+const cases = await getCases();
 
 // frontmatter 에 featured: true 를 쓴 글을 먼저 보여 줍니다.
 const sorted = getSortedPosts(await getCollection("posts"));
@@ -77,23 +81,51 @@ const monthOf = (date: Date) =>
 
     <section class="app-layout band">
       <h2 class="section-title">대표 프로젝트</h2>
-      <div class="projects">
+      <div class="cards">
         {
-          featured.map(career => (
+          projects.map(career => (
             <article>
-              <h3>{career.data.featured!.title ?? career.data.title}</h3>
-              <CaseStudy featured={career.data.featured!} />
+              <div>
+                <h3>{fullTitle(career)}</h3>
+                <time>{periodText(career.data.periods)}</time>
+              </div>
+              <p>{career.data.project!.summary}</p>
+              <ul class="points">
+                {career.data.points.map(point => (
+                  <li>{point}</li>
+                ))}
+              </ul>
               {hasDetail(career) && (
                 <a class="go" href={detailPath(career.id)}>
                   과정 읽기
-                  <span class="sr-only">
-                    : {career.data.featured!.title ?? career.data.title}
-                  </span>
+                  <span class="sr-only">: {fullTitle(career)}</span>
                 </a>
               )}
             </article>
           ))
         }
+      </div>
+    </section>
+
+    <section class="rule">
+      <div class="app-layout band">
+        <h2 class="section-title">문제 해결 사례</h2>
+        <div class="cards">
+          {
+            cases.map(career => (
+              <article>
+                <h3>{fullTitle(career)}</h3>
+                <CaseStudy caseStudy={career.data.caseStudy!} />
+                {hasDetail(career) && (
+                  <a class="go" href={detailPath(career.id)}>
+                    과정 읽기
+                    <span class="sr-only">: {fullTitle(career)}</span>
+                  </a>
+                )}
+              </article>
+            ))
+          }
+        </div>
       </div>
     </section>
 
@@ -185,12 +217,13 @@ const monthOf = (date: Date) =>
   }
   .nums {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: 1fr 1fr 1.3fr;
     gap: 20px 36px;
   }
   .nums b {
     display: block;
     font-size: clamp(30px, 4.6vw, 48px);
+    white-space: nowrap;
     font-variant-numeric: tabular-nums;
     line-height: 1.1;
     letter-spacing: -0.03em;
@@ -246,7 +279,7 @@ const monthOf = (date: Date) =>
     text-decoration: underline;
     text-underline-offset: 4px;
   }
-  .projects {
+  .cards {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 44px 56px;
@@ -263,6 +296,12 @@ const monthOf = (date: Date) =>
     font-weight: 700;
     line-height: 1.35;
     letter-spacing: -0.01em;
+  }
+  .points {
+    display: grid;
+    gap: 4px;
+    padding-left: 1.1em;
+    list-style: disc;
   }
   .steps {
     display: grid;
@@ -306,7 +345,23 @@ const monthOf = (date: Date) =>
     text-underline-offset: 4px;
   }
   @media (max-width: 760px) {
-    .projects,
+    .nums {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .nums p {
+      display: grid;
+      grid-template-columns: 11em minmax(0, 1fr);
+      gap: 12px;
+      align-items: center;
+    }
+    .nums b {
+      font-size: 24px;
+    }
+    .nums span {
+      margin: 0;
+      font-size: 14px;
+    }
+    .cards,
     .two {
       grid-template-columns: minmax(0, 1fr);
     }
@@ -323,22 +378,8 @@ const monthOf = (date: Date) =>
     }
   }
   @media (max-width: 520px) {
-    .nums,
     .steps {
       grid-template-columns: minmax(0, 1fr);
-    }
-    .nums p {
-      display: grid;
-      grid-template-columns: minmax(0, 9.5em) minmax(0, 1fr);
-      gap: 12px;
-      align-items: center;
-    }
-    .nums b {
-      font-size: 28px;
-    }
-    .nums span {
-      margin: 0;
-      font-size: 14px;
     }
   }
 </style>

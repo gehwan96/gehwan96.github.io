@@ -48,20 +48,27 @@ const career = defineCollection({
     periods: z.array(z.object({ start: month, end: month.optional() })).min(1),
     result: z.string(),
     points: z.array(z.string()).min(1),
-    /** 있으면 홈과 이력서의 대표 프로젝트에 나옵니다. */
-    featured: z
+    /** 있으면 홈과 이력서의 "대표 프로젝트"에 points 와 함께 나옵니다. */
+    project: z
+      .object({ title: z.string().optional(), summary: z.string() })
+      .optional(),
+    /** 문제 해결 과정. order 까지 있으면 홈과 이력서의 "문제 해결 사례"에 나옵니다. */
+    caseStudy: z
       .object({
-        order: z.number(),
+        order: z.number().optional(),
         title: z.string().optional(),
         metric: z
           .object({
+            /** 이력서에서 숫자 앞에 붙는 이름 */
+            label: z.string(),
             before: z.number().positive(),
             after: z.number().nonnegative(),
             unit: z.string(),
+            beforeText: z.string().optional(),
+            afterText: z.string().optional(),
             note: z.string(),
           })
           .optional(),
-        tags: z.array(z.string()).optional(),
         problem: z.string(),
         decision: z.string(),
         outcome: z.string(),

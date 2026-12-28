@@ -7,12 +7,11 @@ periods:
 result: "세 곳에 중복된 발송 로직 약 2,000줄을 정리해 코드 60% 감소"
 points:
   - "일반, 대량, 태그 메일의 발송 로직을 하나의 구조로 통합"
-  - "메일 조회, 메시지 구성, 발송, 결과 저장을 책임별로 분리"
   - "기존 발송 잡과 함께 돌리며 조금씩 전환"
-featured:
-  order: 6
+caseStudy:
   title: "Email 발송 로직 통합"
   metric:
+    label: "발송 로직 코드량"
     before: 100
     after: 40
     unit: "%"

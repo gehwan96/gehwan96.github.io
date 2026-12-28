@@ -58,7 +58,18 @@ export async function getCareerByProduct() {
     .sort((a, b) => byLatest(a.items[0], b.items[0]));
 }
 
-export async function getFeatured() {
-  const all = await getCollection("career", ({ data }) => !!data.featured);
-  return all.sort((a, b) => a.data.featured!.order - b.data.featured!.order);
+export async function getProjects() {
+  const all = await getCollection("career", ({ data }) => !!data.project);
+  return all.sort(byLatest);
 }
+
+const caseOrder = ({ data }: Career) => data.caseStudy?.order;
+
+export async function getCases() {
+  const all = await getCollection("career", item => !!caseOrder(item));
+  return all.sort((a, b) => caseOrder(a)! - caseOrder(b)!);
+}
+
+/** 상품 이름 없이 홀로 보일 때 쓰는 제목 */
+export const fullTitle = ({ data }: Career) =>
+  data.project?.title ?? data.caseStudy?.title ?? data.title;

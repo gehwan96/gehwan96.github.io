@@ -9,7 +9,7 @@ import { aiSteps, awards, highlights, profile } from "@/data/profile";
 import {
   detailPath,
   fullTitle,
-  getCareerByProduct,
+  getCareerByCompany,
   getCases,
   getProjects,
   hasDetail,
@@ -19,7 +19,7 @@ import {
 import { getPostUrl } from "@/utils/getPostPaths";
 import { getSortedPosts } from "@/utils/getSortedPosts";
 
-const careerByProduct = await getCareerByProduct();
+const companies = await getCareerByCompany();
 const projects = await getProjects();
 const cases = await getCases();
 
@@ -60,13 +60,22 @@ const monthOf = (date: Date) =>
             </div>
           </div>
           {
-            careerByProduct.map(({ product, items }) => (
-              <div class="lane">
-                <span>{product}</span>
-                <Track
-                  periods={items.flatMap(({ data }) => data.periods)}
-                  onField
-                />
+            companies.map(({ name, team, start, end, groups }) => (
+              <div class="company">
+                <p>
+                  <b>{name}</b>
+                  {team && <span>{team}</span>}
+                  <span>{periodText([{ start, end }])}</span>
+                </p>
+                {groups.map(({ product, items }) => (
+                  <div class="lane">
+                    <span>{product}</span>
+                    <Track
+                      periods={items.flatMap(({ data }) => data.periods)}
+                      onField
+                    />
+                  </div>
+                ))}
               </div>
             ))
           }
@@ -246,6 +255,25 @@ const monthOf = (date: Date) =>
     grid-template-columns: repeat(var(--years), 1fr);
     color: var(--on-field);
     font-size: 13px;
+    font-variant-numeric: tabular-nums;
+  }
+  .company {
+    padding-block: 10px;
+    border-top: 1px solid #ffffff40;
+  }
+  .company p {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 12px;
+    margin-bottom: 4px;
+  }
+  .company p b {
+    font-size: 18px;
+  }
+  .company p span {
+    color: var(--on-field);
+    font-size: 14px;
     font-variant-numeric: tabular-nums;
   }
   .lane {

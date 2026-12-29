@@ -2,26 +2,18 @@
 import Layout from "@/layouts/Layout.astro";
 import Header from "@/components/Header.astro";
 import Footer from "@/components/Footer.astro";
-import { awards, companies, profile, skills } from "@/data/profile";
+import { awards, profile, skills } from "@/data/profile";
 import {
   fullTitle,
-  getCareerByProduct,
+  getCareerByCompany,
   getCases,
   getProjects,
   periodText,
 } from "@/utils/career";
 
-const careerByProduct = await getCareerByProduct();
+const companies = await getCareerByCompany();
 const projects = await getProjects();
 const cases = await getCases();
-
-const careerOf = (company: string) =>
-  careerByProduct
-    .map(({ product, items }) => ({
-      product,
-      items: items.filter(({ data }) => data.company === company),
-    }))
-    .filter(({ items }) => items.length > 0);
 ---
 
 <Layout
@@ -133,21 +125,23 @@ const careerOf = (company: string) =>
 
       <h2 class="career">경력</h2>
       {
-        companies.map(({ name, team, start, end }) => (
+        companies.map(({ name, team, start, end, groups }) => (
           <section>
             <p class="company">
               <b>{name}</b>
               {team && <span>{team}</span>}
-              <time>
-                {start} ~ {end ?? "현재"}
-              </time>
+              <time>{periodText([{ start, end }])}</time>
             </p>
-            {careerOf(name).map(({ product, items }) => (
+            {groups.map(({ product, items }) => (
               <div class="product">
-                {product !== name && <h3>{product}</h3>}
+                {groups.length > 1 && <h3>{product}</h3>}
                 {items.map(({ data }) => (
                   <div class="job">
-                    <time>{periodText(data.periods)}</time>
+                    <div class="when">
+                      {data.periods.map(period => (
+                        <time>{periodText([period])}</time>
+                      ))}
+                    </div>
                     <div>
                       <p>
                         <b>{data.title}</b>
@@ -316,6 +310,10 @@ const careerOf = (company: string) =>
     gap: 0 1em;
     margin-top: 0.35em;
     break-inside: avoid;
+  }
+  .when time {
+    display: block;
+    white-space: nowrap;
   }
   .job span {
     margin-left: 0.6em;

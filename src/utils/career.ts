@@ -1,5 +1,5 @@
 import { type CollectionEntry, getCollection } from "astro:content";
-import { products } from "@/data/profile";
+import { companies, products } from "@/data/profile";
 
 export type Career = CollectionEntry<"career">;
 export type Period = Career["data"]["periods"][number];
@@ -47,8 +47,7 @@ const latest = ({ data }: Career) =>
 const byLatest = (a: Career, b: Career) =>
   latest(b) - latest(a) || a.id.localeCompare(b.id);
 
-export async function getCareerByProduct() {
-  const all = await getCollection("career");
+function groupByProduct(all: Career[]) {
   return products
     .map(product => ({
       product,
@@ -56,6 +55,17 @@ export async function getCareerByProduct() {
     }))
     .filter(({ items }) => items.length > 0)
     .sort((a, b) => byLatest(a.items[0], b.items[0]));
+}
+
+/** 회사마다 상품별로 묶습니다. 상품이 하나뿐인 회사는 화면에서 상품 제목을 생략합니다. */
+export async function getCareerByCompany() {
+  const all = await getCollection("career");
+  return companies.map(company => ({
+    ...company,
+    groups: groupByProduct(
+      all.filter(({ data }) => data.company === company.name)
+    ),
+  }));
 }
 
 export async function getProjects() {

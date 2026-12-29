@@ -5,27 +5,27 @@ import Footer from "@/components/Footer.astro";
 import Track from "@/components/career/Track.astro";
 import {
   detailPath,
-  getCareerByProduct,
+  getCareerByCompany,
   hasDetail,
   periodText,
   years,
 } from "@/utils/career";
 import { profile } from "@/data/profile";
 
-const careerByProduct = await getCareerByProduct();
+const companies = await getCareerByCompany();
 ---
 
 <Layout
   title={`경력 | ${profile.name}`}
-  description={`${profile.name}의 프로젝트를 상품별 타임라인으로 정리했습니다.`}
+  description={`${profile.name}의 프로젝트를 회사와 상품별 타임라인으로 정리했습니다.`}
 >
   <Header />
   <main id="main-content" class="app-layout">
     <div class="hero">
       <h1 class="page-title">경력</h1>
       <p>
-        {years[0]}년부터 지금까지 한 일을 상품별로 모아 최근 일부터 보여 줍니다.
-        줄을 누르면 상세 내용이 펼쳐집니다.
+        {years[0]}년부터 지금까지 한 일을 회사와 상품별로 모아 최근 일부터 보여
+        줍니다. 줄을 누르면 상세 내용이 펼쳐집니다.
       </p>
     </div>
     <div class="years" aria-hidden="true">
@@ -34,33 +34,43 @@ const careerByProduct = await getCareerByProduct();
       </div>
     </div>
     {
-      careerByProduct.map(({ product, items }) => (
+      companies.map(({ name, team, start, end, groups }) => (
         <section>
-          <h2>{product}</h2>
-          {items.map(career => (
-            <details>
-              <summary>
-                <span>
-                  <strong>{career.data.title}</strong>
-                  <em>{career.data.result}</em>
-                  <time>{periodText(career.data.periods)}</time>
-                </span>
-                <Track periods={career.data.periods} />
-                <svg viewBox="0 0 16 16" aria-hidden="true">
-                  <path d="M3 6l5 5 5-5" />
-                </svg>
-              </summary>
-              <ul>
-                {career.data.points.map(point => (
-                  <li>{point}</li>
-                ))}
-              </ul>
-              {hasDetail(career) && (
-                <a href={detailPath(career.id)}>
-                  과정 읽기<span class="sr-only">: {career.data.title}</span>
-                </a>
-              )}
-            </details>
+          <h2>
+            {name}
+            {team && <span>{team}</span>}
+            <span>{periodText([{ start, end }])}</span>
+          </h2>
+          {groups.map(({ product, items }) => (
+            <>
+              {groups.length > 1 && <h3>{product}</h3>}
+              {items.map(career => (
+                <details>
+                  <summary>
+                    <span>
+                      <strong>{career.data.title}</strong>
+                      <em>{career.data.result}</em>
+                      <time>{periodText(career.data.periods)}</time>
+                    </span>
+                    <Track periods={career.data.periods} />
+                    <svg viewBox="0 0 16 16" aria-hidden="true">
+                      <path d="M3 6l5 5 5-5" />
+                    </svg>
+                  </summary>
+                  <ul>
+                    {career.data.points.map(point => (
+                      <li>{point}</li>
+                    ))}
+                  </ul>
+                  {hasDetail(career) && (
+                    <a href={detailPath(career.id)}>
+                      과정 읽기
+                      <span class="sr-only">: {career.data.title}</span>
+                    </a>
+                  )}
+                </details>
+              ))}
+            </>
           ))}
         </section>
       ))
@@ -107,7 +117,24 @@ const careerByProduct = await getCareerByProduct();
     font-variant-numeric: tabular-nums;
   }
   h2 {
-    margin-top: 30px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 12px;
+    margin-top: 40px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid var(--foreground);
+    font-size: 24px;
+    font-weight: 800;
+  }
+  h2 span {
+    color: var(--muted-foreground);
+    font-size: 15px;
+    font-weight: 400;
+    font-variant-numeric: tabular-nums;
+  }
+  h3 {
+    margin-top: 24px;
     padding-bottom: 8px;
     color: var(--accent);
     font-size: 16px;
@@ -115,6 +142,9 @@ const careerByProduct = await getCareerByProduct();
   }
   details {
     border-top: 1px solid var(--border);
+  }
+  h2 + details {
+    border-top: 0;
   }
   summary {
     padding-block: 13px;

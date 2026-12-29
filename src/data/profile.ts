@@ -27,7 +27,7 @@ export const products = [
   "카카오톡 비즈메시지",
   "웹훅",
   "공통 인프라",
-  "LG U+ 전산 시스템",
+  "LG U+ 차세대 시스템",
 ] as const;
 
 export const highlights = [
